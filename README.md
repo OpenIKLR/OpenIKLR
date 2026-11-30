@@ -1,4 +1,4 @@
-# Open-World LLM Logical Reasoning
+# OpenIKLR: Bridging the Reasoning Gap in Open-World Scenarios via Iterative Premise Completion
 
 <p align="center">
   <a href="https://github.com/OpenIKLR/OpenIKLR">
@@ -9,8 +9,8 @@
 </p>
 
 
-Codes and Data for ICML 2026 Paper:
-**Open-World LLM Logical Reasoning**
+Codes and Data for Paper:
+**OpenIKLR: Bridging the Reasoning Gap in Open-World Scenarios via Iterative Premise Completion**
 
 
 ## Introduction
@@ -117,15 +117,5 @@ python "call_llm.py" \
 ---
 Please run `bash main.sh` for the complete execution.
 
-## Citation
-If you are interested in our paper, please cite:
 
-```bibtex
-@inproceedings{mo2026open,
-  title={Open-World LLM logical reasoning},
-  author={Mo, Ye and Zhou, Chuan and Cheng, Fengxiang and Yu, Jialin and Pan, Liangming and Liu, Fenrong and Zhou, Sheng and Li, Haoxuan and Lin, Zhouchen and Torr, Philip},
-  booktitle={Forty-third International Conference on Machine Learning},
-  year={2026}
-}
-```
 
