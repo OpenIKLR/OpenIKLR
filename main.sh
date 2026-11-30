@@ -18,8 +18,8 @@ K_MAX=0
 # Helper functions
 ############################
 
-run_llm () {
-    python call_llm.py \
+run_rm () {
+    python call_rm.py \
         --input_file "$1" \
         --output_file "$2" \
         --api_key "$API_KEY" \
@@ -40,7 +40,7 @@ run_solver () {
 # Translation
 ############################
 
-run_llm \
+run_rm \
     "data/${DATASET}.json" \
     "${MODEL}/translation/${DATASET}.json" \
     "translation"
@@ -76,7 +76,7 @@ do
     echo "Running logic completion step ${k}/${K_MAX}"
 
 
-    run_llm \
+    run_rm \
         "$CURRENT_INPUT" \
         "$COMPLETION_FILE" \
         "$TASK"
@@ -108,7 +108,7 @@ python tools.py \
 # Fact Verification
 ############################
 
-run_llm \
+run_rm \
     "${MODEL}/solver/${DATASET}_merge_valid.json" \
     "${MODEL}/sl2nl/${DATASET}_merge_valid.json" \
     "fact_verification"
@@ -139,7 +139,7 @@ do
     echo "Running fact completion step ${k}/${K_MAX}"
 
 
-    run_llm \
+    run_rm \
         "$CURRENT_INPUT" \
         "$COMPLETION_FILE" \
         "$TASK"
@@ -150,7 +150,7 @@ do
         "$SOLVER_FILE"
 
 
-    run_llm \
+    run_rm \
         "${SOLVER_FILE%.*}_valid.json" \
         "$VERIFY_FILE" \
         "fact_verification"
