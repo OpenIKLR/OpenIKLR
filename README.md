@@ -1,4 +1,4 @@
-# OpenIKLR: Bridging the Reasoning Gap in Open-World Scenarios via Iterative Premise Completion
+# Open-World LLM Logical Reasoning
 
 <p align="center">
   <a href="https://github.com/OpenIKLR/OpenIKLR">
@@ -10,18 +10,11 @@
 
 
 Codes and Data for Paper:
-**OpenIKLR: Bridging the Reasoning Gap in Open-World Scenarios via Iterative Premise Completion**
+**Open-World LLM Logical Reasoning**
 
 
 ## Introduction
-Current reasoning models achieve remarkable performance but struggle with complex logical reasoning, particularly in real-world settings. 
-Existing research is largely confined to the closed-world assumption, which posits that all premises required for reasoning are explicitly provided. 
-However, real-world tasks frequently exhibit open-world characteristics, where the provided information is insufficient to infer a conclusion due to missing premises or implicit commonsense knowledge. 
-To address this, we propose OpenIKLR, an Open-world Incomplete-Knowledge-aware Logical Reasoning framework that integrates symbolic logic solvers with reasoning models. 
-OpenIKLR first translates natural language into symbolic representations to pinpoint reasoning gaps via a logical solver. 
-It then iteratively generates a minimal set of necessary missing premises using reasoning models. 
-To ensure these added premises are both logically sound and factually accurate, we introduce a dual-verification: logic verification via the solver and fact verification via the reasoning models. 
-Experiments show that OpenIKLR consistently outperforms existing logical reasoning and RAG baselines across multiple backbones and real-world datasets. 
+Large Language Models (LLMs) achieve remarkable performance but struggle with complex logical reasoning, particularly in real-world settings. Existing research is largely confined to the closed-world assumption, which posits that all premises required for reasoning are explicitly provided. However, real-world tasks frequently exhibit open-world characteristics, where the provided information is insufficient to infer a conclusion due to missing premises or implicit commonsense knowledge. To address this, we propose OpenIKLR, an Open-world Incomplete-Knowledge-aware Logical Reasoning framework that integrates symbolic logic solvers with LLMs. OpenIKLR first translates natural language into symbolic representations to pinpoint reasoning gaps via a logical solver. It then iteratively generates a minimal set of necessary missing premises using LLMs. To ensure these added premises are both logically sound and factually accurate, we introduce a dual-verification: logic verification via the solver and fact verification via the LLMs. Experiments show that OpenIKLR consistently outperforms existing logical reasoning and RAG baselines across multiple backbones and real-world datasets.
 <p align="center">
   <img src="./framework.jpg" width="100%">
 </p>
@@ -47,7 +40,7 @@ pip install -r requirements.txt
 ## Translation
 To translate natural language into symbolic language, please run the following command:
 ```bash
-python "call_rm.py" \
+python "call_llm.py" \
     --input_file "data/${DATASET}.json" \
     --output_file "${MODEL}/translation/${DATASET}.json" \
     --api_key ${API_KEY} \
@@ -67,7 +60,7 @@ python "call_solver.py" \
 To complete the premise using an LLM, please run the following command:
 ```bash
 # Initial Premise Completion (Triggered by Logic Verification Failure)
-python "call_rm.py" \
+python "call_llm.py" \
     --input_file "${MODEL}/solver/${DATASET}_invalid.json" \
     --output_file "${MODEL}/completion/${DATASET}_1.json" \
     --api_key ${API_KEY} \
@@ -76,7 +69,7 @@ python "call_rm.py" \
     --task_type "logic_completion_init"
 
 # Iterative Premise Completion (Triggered by Logic Verification Failure)
-python "call_rm.py" \
+python "call_llm.py" \
     --input_file "${MODEL}/solver/${DATASET}_1_invalid.json" \
     --output_file "${MODEL}/completion/${DATASET}_2.json" \
     --api_key ${API_KEY} \
@@ -85,7 +78,7 @@ python "call_rm.py" \
     --task_type "logic_completion"
 
 # Initial Premise Completion (Triggered by Fact Verification Failure)
-python "call_rm.py" \
+python "call_llm.py" \
     --input_file "${MODEL}/sl2nl/${DATASET}_merge_valid_notfact.json" \
     --output_file "${MODEL}/completion/${DATASET}_merge_valid_notfact_1.json" \
     --api_key ${API_KEY} \
@@ -94,7 +87,7 @@ python "call_rm.py" \
     --task_type "fact_completion_init"
 
 # Iterative Premise Completion (Triggered by Fact Verification Failure)
-python "call_rm.py" \
+python "call_llm.py" \
     --input_file "${MODEL}/sl2nl/${DATASET}_merge_valid_notfact_1_valid_notfact.json" \
     --output_file "${MODEL}/completion/${DATASET}_merge_valid_notfact_2.json" \
     --api_key ${API_KEY} \
@@ -106,7 +99,7 @@ python "call_rm.py" \
 ## Fact Verification
 To verify the factual validity of the added premise, please run the following command:
 ```bash
-python "call_rm.py" \
+python "call_llm.py" \
     --input_file "${MODEL}/solver/${DATASET}_merge_valid.json" \
     --output_file "${MODEL}/sl2nl/${DATASET}_merge_valid.json" \
     --api_key ${API_KEY} \
@@ -117,5 +110,15 @@ python "call_rm.py" \
 ---
 Please run `bash main.sh` for the complete execution.
 
+## Citation
+If you are interested in our paper, please cite:
 
+```bibtex
+@inproceedings{mo2026open,
+  title={Open-World LLM logical reasoning},
+  author={Mo, Ye and Zhou, Chuan and Cheng, Fengxiang and Yu, Jialin and Pan, Liangming and Liu, Fenrong and Zhou, Sheng and Li, Haoxuan and Lin, Zhouchen and Torr, Philip},
+  booktitle={Forty-third International Conference on Machine Learning},
+  year={2026}
+}
+```
 
