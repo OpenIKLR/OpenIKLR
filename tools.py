@@ -4,7 +4,7 @@ import os, glob
 import re, random
 from tqdm import tqdm
 import re
-from call_rm import worker_process_item, resume_from_output
+from call_llm import worker_process_item, resume_from_output
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from utils import load_json, save_json
 from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
@@ -121,7 +121,7 @@ def get_final_data(input_file, output_file, dataset, api_key, api_base_url, mode
 
         with ThreadPoolExecutor(max_workers=50) as executor:
             futures = [executor.submit(worker_process_item, item, api_key, api_base_url, model, 'cot') for item in data]
-            for fut in tqdm(as_completed(futures), total=len(futures), desc="Calling rm (multiprocess)"):
+            for fut in tqdm(as_completed(futures), total=len(futures), desc="Calling LLM (multiprocess)"):
                 result_item = fut.result()
                 cot_results.append(result_item)
                 save_json(output_file.replace(".json","_cot_tmp.json"), cot_results)
