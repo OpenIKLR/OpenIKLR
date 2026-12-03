@@ -15,7 +15,7 @@ def clean_reasoning(reasoning):
         return 'Proof has syntax error.'
     return reasoning
 
-def clean_rm_output(text: str) -> str:
+def clean_llm_output(text: str) -> str:
     text = text.strip()
     text = re.sub(r"\n+", "\n", text)
     text = re.sub(r"\n-", "\n", text)
@@ -96,7 +96,7 @@ def get_not_fact(input_file):
     valid_data=[]
 
     for item in data:
-        if 'false' in item["rm_judge"].lower():
+        if 'false' in item["llm_judge"].lower():
             invalid_data.append(item)       
         else:
             valid_data.append(item)
@@ -104,9 +104,9 @@ def get_not_fact(input_file):
     save_json(input_file.replace('.json','_notfact.json'), invalid_data)
     save_json(input_file.replace('.json','_fact.json'), valid_data)
 
-# ========== Call rm ==========
+# ========== Call llm ==========
 
-class rmHelper:
+class llmHelper:
     def __init__(self, api_key: str, base_url: str, model: str):
         if base_url:
             self.client = OpenAI(api_key=api_key, base_url=base_url)
@@ -125,7 +125,7 @@ class rmHelper:
   
 # ========== Task Option ==========
 
-def translation(rm_helper, item):
+def translation(llm_helper, item):
     user_prompt=load_prompt('prompts/translation.txt')
 
     context = item.get('context', '')
@@ -141,10 +141,10 @@ def translation(rm_helper, item):
             {"role": "user", "content": user_prompt}
         ]
 
-    return rm_helper.chat(messages)
+    return llm_helper.chat(messages)
 
 
-def logic_completion_init(rm_helper, item):
+def logic_completion_init(llm_helper, item):
 
     user_prompt=load_prompt('prompts/logic_completion_init.txt')
 
@@ -167,10 +167,10 @@ def logic_completion_init(rm_helper, item):
             {"role": "user", "content": user_prompt}
         ]
 
-    return rm_helper.chat(messages)
+    return llm_helper.chat(messages)
 
 
-def logic_completion(rm_helper, item):
+def logic_completion(llm_helper, item):
 
     user_prompt=load_prompt('prompts/logic_completion.txt')
     
@@ -224,10 +224,10 @@ def logic_completion(rm_helper, item):
             {"role": "user", "content": user_prompt}
         ]
 
-    return rm_helper.chat(messages)
+    return llm_helper.chat(messages)
 
 
-def fact_verification(rm_helper, item):
+def fact_verification(llm_helper, item):
 
     user_prompt=load_prompt('prompts/fact_verification.txt')
     
@@ -241,10 +241,10 @@ def fact_verification(rm_helper, item):
             {"role": "user", "content": user_prompt}
         ]
 
-    return rm_helper.chat(messages)
+    return llm_helper.chat(messages)
 
 
-def fact_completion_init(rm_helper, item):
+def fact_completion_init(llm_helper, item):
 
     user_prompt=load_prompt('prompts/fact_completion_init.txt')
 
@@ -263,8 +263,8 @@ def fact_completion_init(rm_helper, item):
     user_prompt = user_prompt.replace('${translation}', trans)
 
     sentences=''
-    rm_judge_list=item['rm_judge'].split('\n')
-    false_indexes = [i for i, v in enumerate(rm_judge_list) if v=="False"]
+    llm_judge_list=item['llm_judge'].split('\n')
+    false_indexes = [i for i, v in enumerate(llm_judge_list) if v=="False"]
     for idx in false_indexes:
         sentences=sentences+f"{item['missing_SL'][idx]} ::: {item['missing_NL'][idx]}\n"
     user_prompt = user_prompt.replace('${sentences}', sentences)
@@ -276,10 +276,10 @@ def fact_completion_init(rm_helper, item):
             {"role": "user", "content": user_prompt}
         ]
     
-    return rm_helper.chat(messages)
+    return llm_helper.chat(messages)
 
 
-def fact_completion(rm_helper, item):
+def fact_completion(llm_helper, item):
 
     user_prompt=load_prompt('prompts/fact_completion.txt')
     context = item.get('context', '').replace('\n\n','\n')
@@ -297,8 +297,8 @@ def fact_completion(rm_helper, item):
     user_prompt = user_prompt.replace('${translation}', trans)
 
     sentences=''
-    rm_judge_list=item['rm_judge'].split('\n')
-    false_indexes = [i for i, v in enumerate(rm_judge_list) if v=="False"]
+    llm_judge_list=item['llm_judge'].split('\n')
+    false_indexes = [i for i, v in enumerate(llm_judge_list) if v=="False"]
     for idx in false_indexes:
         sentences=sentences+f"{item['missing_SL'][idx]} ::: {item['missing_NL'][idx]}\n"
     user_prompt = user_prompt.replace('${sentences}', sentences)
@@ -315,9 +315,9 @@ def fact_completion(rm_helper, item):
             {"role": "user", "content": user_prompt}
         ]
 
-    return rm_helper.chat(messages)
+    return llm_helper.chat(messages)
 
-def call_cot(rm_helper, item):
+def call_cot(llm_helper, item):
     user_prompt=load_prompt('prompts/cot.txt')
 
     context = item.get('context', '')
@@ -333,7 +333,7 @@ def call_cot(rm_helper, item):
         ]
     
 
-    return rm_helper.chat(messages)
+    return llm_helper.chat(messages)
 
 
 def process_translation(result_item, cleaned_output):
@@ -396,7 +396,7 @@ def process_logic_completion(result_item, cleaned_output):
 
 def process_fact_verification(result_item, cleaned_output):
 
-    result_item['rm_judge'] = cleaned_output
+    result_item['llm_judge'] = cleaned_output
 
     return result_item
 
@@ -469,14 +469,14 @@ PROCESS_FUNC = {
 # ========== Multi Worker Process ==========
 
 def worker_process_item(item, api_key, base_url, model, task_type):
-    rm_helper = rmHelper(api_key=api_key, base_url=base_url, model=model)
+    llm_helper = llmHelper(api_key=api_key, base_url=base_url, model=model)
     result_item = item.copy()
 
     try:
         task_func = TASK_FUNC[task_type]
-        gpt_output = task_func(rm_helper, item)
+        gpt_output = task_func(llm_helper, item)
 
-        cleaned_output = clean_rm_output(gpt_output)
+        cleaned_output = clean_llm_output(gpt_output)
 
         processor = PROCESS_FUNC[task_type]
         result_item = processor(result_item, cleaned_output)
@@ -492,7 +492,7 @@ def worker_process_item(item, api_key, base_url, model, task_type):
 
 def main():
     
-    parser = argparse.ArgumentParser(description='Call rm')
+    parser = argparse.ArgumentParser(description='Call llm')
     parser.add_argument('--input_file', type=str, default='', help='Input JSON file path')
     parser.add_argument('--output_file', type=str, default='', help='Output JSON file path')
     parser.add_argument('--api_key', type=str, default='', help='API key')
@@ -524,7 +524,7 @@ def main():
                 args.model, 
                 task_type) for item in data]
 
-            for fut in tqdm(as_completed(futures), total=len(futures), desc="Calling rm (multiprocess)"):
+            for fut in tqdm(as_completed(futures), total=len(futures), desc="Calling llm (multiprocess)"):
                 result_item = fut.result()
                 results.append(result_item)
                 save_json(args.output_file, results)
